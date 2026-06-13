@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Portal — Dr. Benali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a1a2e;
+      --deep: #16213e;
+      --teal: #0f7b6c;
+      --teal-light: #14a88f;
+      --gold: #c8972a;
+      --cream: #f8f5ef;
+      --warm-white: #fdfcfa;
+      --muted: #6b7280;
+      --border: #e5e0d8;
+      --sidebar: #16213e;
+      --pending: #f59e0b;
+      --approved: #10b981;
+      --declined: #ef4444;
+      --shadow: 0 4px 24px rgba(26,26,46,0.08);
+      --shadow-lg: 0 12px 48px rgba(26,26,46,0.14);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      display: flex; min-height: 100vh;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    .login-screen {
+      position: fixed; inset: 0;
+      background: var(--deep);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 999;
+    }
+    .login-screen.hidden { display: none; }
+    .login-box {
+      background: white; border-radius: 16px;
+      padding: 3rem; width: 380px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; margin-bottom: 0.25rem;
+    }
+    .login-logo span { color: var(--teal); }
+    .login-sub { font-size: 0.875rem; color: var(--muted); margin-bottom: 2rem; }
+    .login-field { margin-bottom: 1rem; }
+    .login-field label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.4rem; }
+    .login-field input {
+      width: 100%; border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.75rem 1rem;
+      font-size: 0.9rem; font-family: inherit;
+    }
+    .login-field input:focus { outline: none; border-color: var(--teal); }
+    .login-btn {
+      width: 100%; background: var(--teal); color: white;
+      border: none; padding: 0.9rem; border-radius: 8px;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      font-family: inherit; margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+    .login-btn:hover { background: var(--teal-light); }
+    .login-error {
+      color: var(--declined); font-size: 0.8rem;
+      margin-top: 0.75rem; display: none;
+    }
+    .login-hint { font-size: 0.75rem; color: var(--muted); margin-top: 1rem; text-align: center; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px; background: var(--sidebar); flex-shrink: 0;
+      display: flex; flex-direction: column;
+      position: fixed; height: 100vh; z-index: 10;
+    }
+    .sidebar-logo {
+      padding: 1.75rem 1.5rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      color: white; font-size: 1rem; font-weight: 600;
+    }
+    .logo-sub { font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-top: 0.2rem; }
+    .sidebar-nav { padding: 1rem 0; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.75rem 1.5rem; cursor: pointer;
+      color: rgba(255,255,255,0.55); font-size: 0.875rem;
+      transition: all 0.2s; border-left: 3px solid transparent;
+    }
+    .nav-item:hover { color: white; background: rgba(255,255,255,0.04); }
+    .nav-item.active {
+      color: white; background: rgba(15,123,108,0.15);
+      border-left-color: var(--teal-light);
+    }
+    .nav-icon { font-size: 1.1rem; }
+    .sidebar-footer {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .doctor-info { display: flex; align-items: center; gap: 0.75rem; }
+    .doctor-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--teal); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.875rem;
+    }
+    .doctor-name { color: white; font-size: 0.8rem; font-weight: 500; }
+    .doctor-role { color: rgba(255,255,255,0.35); font-size: 0.7rem; }
+    .logout-btn {
+      margin-top: 0.75rem; width: 100%;
+      background: rgba(239,68,68,0.12); color: #f87171;
+      border: 1px solid rgba(239,68,68,0.2); border-radius: 6px;
+      padding: 0.5rem; font-size: 0.8rem; cursor: pointer;
+      font-family: inherit; transition: all 0.2s;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,0.2); }
+
+    /* ── MAIN ── */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      background: white; padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 5;
+    }
+    .page-title { font-size: 1.25rem; font-weight: 600; }
+    .page-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
+    .topbar-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .content { padding: 2rem; }
+
+    /* ── STATS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: white; border-radius: 12px;
+      padding: 1.5rem; border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .stat-card-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .stat-card-num { font-family: 'DM Mono', monospace; font-size: 2rem; font-weight: 500; }
+    .stat-card-num.pending { color: var(--pending); }
+    .stat-card-num.approved { color: var(--approved); }
+    .stat-card-num.declined { color: var(--declined); }
+    .stat-card-num.total { color: var(--ink); }
+
+    /* ── TABS ── */
+    .tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); }
+    .tab {
+      padding: 0.75rem 1.5rem; cursor: pointer;
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+      border-bottom: 2px solid transparent; margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+    .tab:hover { color: var(--ink); }
+
+    /* ── APPOINTMENT CARDS ── */
+    .appt-grid { display: flex; flex-direction: column; gap: 1rem; }
+    .appt-card {
+      background: white; border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden; transition: box-shadow 0.2s;
+    }
+    .appt-card:hover { box-shadow: var(--shadow); }
+    .appt-card-header {
+      padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .appt-patient { display: flex; gap: 1rem; align-items: center; }
+    .patient-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--deep); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.875rem; flex-shrink: 0;
+    }
+    .patient-name { font-weight: 600; font-size: 0.95rem; }
+    .patient-contact { font-size: 0.775rem; color: var(--muted); margin-top: 0.1rem; }
+    .status-badge {
+      padding: 0.25rem 0.75rem; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #d1fae5; color: #065f46; }
+    .status-declined { background: #fee2e2; color: #991b1b; }
+    .status-cancelled { background: #f3f4f6; color: #6b7280; }
+    .status-rescheduled { background: #dbeafe; color: #1e40af; }
+    .status-completed { background: #ede9fe; color: #5b21b6; }
+    .appt-card-body { padding: 1.25rem 1.5rem; }
+    .appt-meta { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1rem; }
+    .appt-meta-item { font-size: 0.825rem; }
+    .appt-meta-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.2rem; }
+    .appt-meta-val { font-weight: 500; }
+    .appt-notes { font-size: 0.825rem; color: var(--muted); background: var(--cream); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    .appt-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .btn { 
+      padding: 0.5rem 1rem; border-radius: 7px;
+      font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; font-family: inherit;
+      border: 1px solid transparent; transition: all 0.2s;
+    }
+    .btn-approve { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+    .btn-approve:hover { background: #10b981; color: white; }
+    .btn-decline { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .btn-decline:hover { background: #ef4444; color: white; }
+    .btn-reschedule { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+    .btn-reschedule:hover { background: #3b82f6; color: white; }
+    .btn-cancel { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; }
+    .btn-cancel:hover { background: #6b7280; color: white; }
+    .btn-complete { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .btn-complete:hover { background: #7c3aed; color: white; }
+
+    /* ── CALENDAR ── */
+    .calendar-grid {
+      background: white; border-radius: 12px;
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .cal-header {
+      padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-nav { display: flex; gap: 0.5rem; }
+    .cal-nav-btn {
+      background: none; border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.4rem 0.75rem;
+      cursor: pointer; font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .cal-nav-btn:hover { background: var(--cream); }
+    .cal-month-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+    .cal-days-header {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      background: var(--cream); border-bottom: 1px solid var(--border);
+    }
+    .cal-day-name {
+      text-align: center; padding: 0.6rem;
+      font-size: 0.72rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+    }
+    .cal-body { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .cal-cell {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      min-height: 90px; padding: 0.5rem;
+      font-size: 0.8rem; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .cal-cell:hover { background: #f0fdf4; }
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell.empty { background: var(--cream); cursor: default; }
+    .cal-cell.today { background: rgba(15,123,108,0.05); }
+    .cal-date { font-weight: 600; margin-bottom: 0.25rem; color: var(--ink); }
+    .cal-cell.empty .cal-date { color: transparent; }
+    .cal-cell.today .cal-date { color: var(--teal); }
+    .cal-appt-dot {
+      font-size: 0.65rem; padding: 0.15rem 0.35rem;
+      border-radius: 3px; margin-bottom: 0.15rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dot-pending { background: #fef3c7; color: #92400e; }
+    .dot-approved { background: #d1fae5; color: #065f46; }
+    .dot-declined { background: #fee2e2; color: #991b1b; }
+    .dot-rescheduled { background: #dbeafe; color: #1e40af; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(26,26,46,0.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; padding: 1rem;
+      display: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white; border-radius: 16px;
+      padding: 2rem; width: 100%; max-width: 480px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 1.5rem; }
+    .modal-field { margin-bottom: 1rem; }
+    .modal-field label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.4rem; }
+    .modal-field input, .modal-field textarea, .modal-field select {
+      width: 100%; border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.75rem 1rem;
+      font-size: 0.875rem; font-family: inherit;
+    }
+    .modal-field input:focus, .modal-field textarea:focus { outline: none; border-color: var(--teal); }
+    .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+    .btn-modal-cancel {
+      padding: 0.6rem 1.25rem; border-radius: 8px;
+      border: 1px solid var(--border); background: white;
+      font-size: 0.875rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-modal-confirm {
+      padding: 0.6rem 1.5rem; border-radius: 8px;
+      background: var(--teal); color: white; border: none;
+      font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: background 0.2s;
+    }
+    .btn-modal-confirm:hover { background: var(--teal-light); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--ink); color: white;
+      padding: 1rem 1.5rem; border-radius: 10px;
+      font-size: 0.9rem; max-width: 360px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(120%); opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 500;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid var(--approved); }
+    .toast.error { border-left: 4px solid var(--declined); }
+
+    /* Loading */
+    .loading { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.875rem; justify-content: center; padding: 3rem; }
+    .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-text { font-size: 1rem; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 60px; }
+      .sidebar .logo-text, .sidebar .logo-sub, .nav-item span, .doctor-name, .doctor-role, .logout-btn { display: none; }
+      .main { margin-left: 60px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .content { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">Dr. <span>Benali</span> — Portal</div>
+    <div class="login-sub">Doctor's private dashboard. Enter your credentials to continue.</div>
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="doctor" />
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-error" id="loginError">Incorrect credentials. Try again.</div>
+    <div class="login-hint">Default: username <b>doctor</b> / password <b>doctor123</b></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Dr. Benali</div>
+    <div class="logo-sub">Doctor Portal</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showView('dashboard')">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showView('appointments')">
+      <span class="nav-icon">📋</span><span>Appointments</span>
+    </div>
+    <div class="nav-item" onclick="showView('calendar')">
+      <span class="nav-icon">📅</span><span>Calendar</span>
+    </div>
+    <div class="nav-item" onclick="showView('schedule')">
+      <span class="nav-icon">⚙️</span><span>Schedule Settings</span>
+    </div>
+    <div class="nav-item" onclick="window.open('index.html','_blank')">
+      <span class="nav-icon">🌐</span><span>Patient Site</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="doctor-info">
+      <div class="doctor-avatar">KB</div>
+      <div>
+        <div class="doctor-name">Dr. K. Benali</div>
+        <div class="doctor-role">General Medicine</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="page-sub" id="pageSub">Overview of today's activity</div>
+    </div>
+    <div class="topbar-actions">
+      <span id="clockDisplay" style="font-family:'DM Mono',monospace;font-size:0.875rem;color:var(--muted)"></span>
+      <button class="btn btn-approve" onclick="refreshData()" style="font-size:0.75rem">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD VIEW -->
+    <div id="view-dashboard">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-card-label">Pending</div><div class="stat-card-num pending" id="stat-pending">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Approved</div><div class="stat-card-num approved" id="stat-approved">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Declined</div><div class="stat-card-num declined" id="stat-declined">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Total</div><div class="stat-card-num total" id="stat-total">—</div></div>
+      </div>
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">⏳ Pending Approval</h3>
+      <div id="dashPending"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </div>
+
+    <!-- APPOINTMENTS VIEW -->
+    <div id="view-appointments" style="display:none">
+      <div class="tabs">
+        <div class="tab active" onclick="filterTab('all',this)">All</div>
+        <div class="tab" onclick="filterTab('pending',this)">Pending</div>
+        <div class="tab" onclick="filterTab('approved',this)">Approved</div>
+        <div class="tab" onclick="filterTab('declined',this)">Declined</div>
+        <div class="tab" onclick="filterTab('rescheduled',this)">Rescheduled</div>
+        <div class="tab" onclick="filterTab('completed',this)">Completed</div>
+      </div>
+      <div id="apptList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div id="view-calendar" style="display:none">
+      <div class="calendar-grid">
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+            <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+          </div>
+          <div class="cal-month-title" id="calMonthTitle"></div>
+          <button class="cal-nav-btn" onclick="calToday()">Today</button>
+        </div>
+        <div class="cal-days-header">
+          <div class="cal-day-name">Sun</div>
+          <div class="cal-day-name">Mon</div>
+          <div class="cal-day-name">Tue</div>
+          <div class="cal-day-name">Wed</div>
+          <div class="cal-day-name">Thu</div>
+          <div class="cal-day-name">Fri</div>
+          <div class="cal-day-name">Sat</div>
+        </div>
+        <div class="cal-body" id="calBody"></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE SETTINGS VIEW -->
+    <div id="view-schedule" style="display:none">
+      <div style="background:white;border-radius:12px;border:1px solid var(--border);padding:2rem;max-width:600px">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:0.5rem">Working Hours</h3>
+        <p style="font-size:0.875rem;color:var(--muted);margin-bottom:1.5rem">These are used as reference for patients booking appointments.</p>
+        <div id="scheduleList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ACTION MODAL -->
+<div class="modal-overlay" id="actionModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Confirm Action</div>
+    <div class="modal-field" id="modalDateField" style="display:none">
+      <label>New Date</label>
+      <input type="date" id="modalDate" />
+    </div>
+    <div class="modal-field" id="modalTimeField" style="display:none">
+      <label>New Time</label>
+      <select id="modalTime">
+        <option value="09:00">09:00 AM</option>
+        <option value="09:30">09:30 AM</option>
+        <option value="10:00">10:00 AM</option>
+        <option value="10:30">10:30 AM</option>
+        <option value="11:00">11:00 AM</option>
+        <option value="11:30">11:30 AM</option>
+        <option value="12:00">12:00 PM</option>
+        <option value="13:00">01:00 PM</option>
+        <option value="13:30">01:30 PM</option>
+        <option value="14:00">02:00 PM</option>
+        <option value="14:30">02:30 PM</option>
+        <option value="15:00">03:00 PM</option>
+        <option value="15:30">03:30 PM</option>
+        <option value="16:00">04:00 PM</option>
+        <option value="16:30">04:30 PM</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>Notes to Patient (optional)</label>
+      <textarea id="modalNotes" rows="3" placeholder="Add a note for the patient..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-modal-confirm" id="modalConfirmBtn" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/.netlify/functions';
+  let allAppointments = [];
+  let currentFilter = 'all';
+  let currentAction = null;
+  let currentApptId = null;
+  let calDate = new Date();
+  const DOCTOR_USER = 'doctor';
+  const DOCTOR_PASS = 'doctor123';
+
+  // Clock
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('clockDisplay').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }, 1000);
+
+  // Login
+  function doLogin() {
+    const u = document.getElementById('loginUser').value;
+    const p = document.getElementById('loginPass').value;
+    if (u === DOCTOR_USER && p === DOCTOR_PASS) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      sessionStorage.setItem('doctorAuth', '1');
+      loadData();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('doctorAuth');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
+
+  if (sessionStorage.getItem('doctorAuth')) {
+    document.getElementById('loginScreen').classList.add('hidden');
+    loadData();
+  }
+
+  function showView(view) {
+    ['dashboard','appointments','calendar','schedule'].forEach(v => {
+      document.getElementById('view-' + v).style.display = v === view ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    const titles = { dashboard: ['Dashboard', 'Overview of activity'], appointments: ['Appointments', 'Manage all patient appointments'], calendar: ['Calendar', 'Visual appointment calendar'], schedule: ['Schedule Settings', 'Manage your availability'] };
+    if (titles[view]) {
+      document.getElementById('pageTitle').textContent = titles[view][0];
+      document.getElementById('pageSub').textContent = titles[view][1];
+    }
+    if (view === 'calendar') renderCalendar();
+    if (view === 'schedule') loadSchedule();
+    if (view === 'appointments') renderAppointments();
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch(`${API}/appointments`);
+      const data = await res.json();
+      allAppointments = data.appointments || [];
+      const stats = data.stats || {};
+      document.getElementById('stat-pending').textContent = stats.pending || 0;
+      document.getElementById('stat-approved').textContent = stats.approved || 0;
+      document.getElementById('stat-declined').textContent = stats.declined || 0;
+      document.getElementById('stat-total').textContent = stats.total || 0;
+      const pending = allAppointments.filter(a => a.status === 'pending');
+      const dashEl = document.getElementById('dashPending');
+      if (!pending.length) {
+        dashEl.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">No pending appointments. All caught up!</div></div>';
+      } else {
+        dashEl.innerHTML = '<div class="appt-grid">' + pending.map(a => renderCard(a)).join('') + '</div>';
+      }
+      renderCalendar();
+    } catch(err) {
+      console.error(err);
+    }
+  }
+
+  function renderAppointments() {
+    const filtered = currentFilter === 'all' ? allAppointments : allAppointments.filter(a => a.status === currentFilter);
+    const el = document.getElementById('apptList');
+    if (!filtered.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No appointments found.</div></div>';
+      return;
+    }
+    el.innerHTML = '<div class="appt-grid">' + filtered.map(a => renderCard(a)).join('') + '</div>';
+  }
+
+  function renderCard(a) {
+    const reqDate = formatDate(a.requested_date) + ' at ' + formatTime(a.requested_time);
+    const confDate = a.confirmed_date ? formatDate(a.confirmed_date) + ' at ' + formatTime(a.confirmed_time) : null;
+    const initials = a.patient_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+    const actions = getActions(a.status);
+    return `
+      <div class="appt-card" id="card-${a.id}">
+        <div class="appt-card-header">
+          <div class="appt-patient">
+            <div class="patient-avatar">${initials}</div>
+            <div>
+              <div class="patient-name">${a.patient_name}</div>
+              <div class="patient-contact">${a.patient_email}${a.patient_phone ? ' · ' + a.patient_phone : ''}</div>
+            </div>
+          </div>
+          <span class="status-badge status-${a.status}">${a.status}</span>
+        </div>
+        <div class="appt-card-body">
+          <div class="appt-meta">
+            <div class="appt-meta-item"><div class="appt-meta-label">Type</div><div class="appt-meta-val">${a.appointment_type}</div></div>
+            <div class="appt-meta-item"><div class="appt-meta-label">Requested</div><div class="appt-meta-val">${reqDate}</div></div>
+            ${confDate ? `<div class="appt-meta-item"><div class="appt-meta-label">Confirmed Slot</div><div class="appt-meta-val" style="color:var(--teal)">${confDate}</div></div>` : ''}
+            <div class="appt-meta-item"><div class="appt-meta-label">Booked</div><div class="appt-meta-val" style="color:var(--muted);font-size:0.775rem">${timeAgo(a.created_at)}</div></div>
+          </div>
+          ${a.notes ? `<div class="appt-notes">📝 ${a.notes}</div>` : ''}
+          ${a.doctor_notes ? `<div class="appt-notes" style="border-left:3px solid var(--teal)">💬 Doctor note: ${a.doctor_notes}</div>` : ''}
+          <div class="appt-actions">${actions.map(act => `<button class="btn btn-${act.cls}" onclick="openModal(${a.id},'${act.action}',this)">${act.label}</button>`).join('')}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function getActions(status) {
+    const map = {
+      pending: [
+        { action: 'approve', cls: 'approve', label: '✓ Approve' },
+        { action: 'approve_custom', cls: 'reschedule', label: '✓ Approve with Custom Time' },
+        { action: 'decline', cls: 'decline', label: '✗ Decline' }
+      ],
+      approved: [
+        { action: 'reschedule', cls: 'reschedule', label: '↻ Reschedule' },
+        { action: 'complete', cls: 'complete', label: '✓ Mark Complete' },
+        { action: 'cancel', cls: 'cancel', label: '✗ Cancel' }
+      ],
+      rescheduled: [
+        { action: 'complete', cls: 'complete', label: '✓ Mark Complete' },
+        { action: 'cancel', cls: 'cancel', label: '✗ Cancel' }
+      ],
+      declined: [],
+      cancelled: [],
+      completed: []
+    };
+    return map[status] || [];
+  }
+
+  function filterTab(filter, el) {
+    currentFilter = filter;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderAppointments();
+  }
+
+  function openModal(id, action, btn) {
+    currentApptId = id;
+    currentAction = action;
+    const modal = document.getElementById('actionModal');
+    const titles = {
+      approve: 'Approve Appointment',
+      approve_custom: 'Approve with Custom Time',
+      decline: 'Decline Appointment',
+      reschedule: 'Reschedule Appointment',
+      cancel: 'Cancel Appointment',
+      complete: 'Mark as Complete'
+    };
+    document.getElementById('modalTitle').textContent = titles[action] || 'Confirm';
+    document.getElementById('modalNotes').value = '';
+    const showDateTime = action === 'approve_custom' || action === 'reschedule';
+    document.getElementById('modalDateField').style.display = showDateTime ? 'block' : 'none';
+    document.getElementById('modalTimeField').style.display = showDateTime ? 'block' : 'none';
+    if (showDateTime) {
+      document.getElementById('modalDate').min = new Date().toISOString().split('T')[0];
+    }
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('actionModal').classList.remove('open');
+    currentAction = null; currentApptId = null;
+  }
+
+  async function confirmAction() {
+    const notes = document.getElementById('modalNotes').value.trim();
+    const date = document.getElementById('modalDate').value;
+    const time = document.getElementById('modalTime').value;
+    const btn = document.getElementById('modalConfirmBtn');
+    btn.disabled = true; btn.textContent = 'Processing...';
+
+    const actionMap = {
+      approve: 'approve',
+      approve_custom: 'approve',
+      decline: 'decline',
+      reschedule: 'reschedule',
+      cancel: 'cancel',
+      complete: 'complete'
+    };
+
+    const body = {
+      id: currentApptId,
+      action: actionMap[currentAction],
+      doctor_notes: notes || null
+    };
+
+    if (currentAction === 'approve_custom' || currentAction === 'reschedule') {
+      if (!date || !time) { showToast('Please pick a date and time.', 'error'); btn.disabled = false; btn.textContent = 'Confirm'; return; }
+      body.confirmed_date = date;
+      body.confirmed_time = time;
+    }
+
+    try {
+      const res = await fetch(`${API}/appointments`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      showToast('✅ Action completed. Patient has been notified.', 'success');
+      closeModal();
+      await loadData();
+      renderAppointments();
+    } catch(err) {
+      showToast('❌ ' + err.message, 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Confirm';
+    }
+  }
+
+  // Calendar
+  function renderCalendar() {
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const y = calDate.getFullYear(); const m = calDate.getMonth();
+    document.getElementById('calMonthTitle').textContent = months[m] + ' ' + y;
+    const firstDay = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const today = new Date();
+    const body = document.getElementById('calBody');
+
+    // Group appointments by date
+    const byDate = {};
+    allAppointments.forEach(a => {
+      const d = (a.confirmed_date || a.requested_date)?.split('T')[0];
+      if (d) { if (!byDate[d]) byDate[d] = []; byDate[d].push(a); }
+    });
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"><div class="cal-date"></div></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === d;
+      const dayAppts = byDate[dateStr] || [];
+      const dots = dayAppts.slice(0, 3).map(a => `<div class="cal-appt-dot dot-${a.status}">${a.patient_name.split(' ')[0]}</div>`).join('');
+      const more = dayAppts.length > 3 ? `<div style="font-size:0.65rem;color:var(--muted)">+${dayAppts.length - 3} more</div>` : '';
+      html += `<div class="cal-cell ${isToday ? 'today' : ''}" title="${dayAppts.length} appointment${dayAppts.length !== 1 ? 's' : ''}">
+        <div class="cal-date">${d}</div>${dots}${more}
+      </div>`;
+    }
+    body.innerHTML = html;
+  }
+
+  function calNav(dir) { calDate.setMonth(calDate.getMonth() + dir); renderCalendar(); }
+  function calToday() { calDate = new Date(); renderCalendar(); }
+
+  // Schedule
+  async function loadSchedule() {
+    const el = document.getElementById('scheduleList');
+    try {
+      const res = await fetch(`${API}/schedule`);
+      const data = await res.json();
+      const days = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      el.innerHTML = data.schedule.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-weight:600">${s.label || days[s.day_of_week] || 'Custom'}</div>
+            <div style="font-size:0.8rem;color:var(--muted)">${s.start_time} – ${s.end_time} · ${s.is_available ? '<span style="color:var(--approved)">Available</span>' : '<span style="color:var(--declined)">Unavailable</span>'}</div>
+          </div>
+          <button class="btn btn-cancel" onclick="deleteSchedule(${s.id})" style="font-size:0.75rem">Remove</button>
+        </div>
+      `).join('') + `
+        <div style="margin-top:1.5rem">
+          <div style="font-weight:600;margin-bottom:0.75rem">Add Custom Block</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+            <select id="newDay" style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;font-family:inherit">
+              <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+              <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option>
+            </select>
+            <input type="text" id="newLabel" placeholder="Label (e.g. Lunch Break)" style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;font-family:inherit" />
+            <input type="time" id="newStart" value="09:00" style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;font-family:inherit" />
+            <input type="time" id="newEnd" value="17:00" style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;font-family:inherit" />
+            <select id="newAvail" style="border:1px solid var(--border);border-radius:8px;padding:0.6rem;font-family:inherit">
+              <option value="true">Available</option><option value="false">Unavailable / Blocked</option>
+            </select>
+            <button class="btn-modal-confirm" onclick="addSchedule()" style="font-size:0.875rem">Add Block</button>
+          </div>
+        </div>
+      `;
+    } catch(e) { el.innerHTML = '<div style="color:var(--declined)">Failed to load schedule.</div>'; }
+  }
+
+  async function addSchedule() {
+    const day_of_week = parseInt(document.getElementById('newDay').value);
+    const label = document.getElementById('newLabel').value;
+    const start_time = document.getElementById('newStart').value;
+    const end_time = document.getElementById('newEnd').value;
+    const is_available = document.getElementById('newAvail').value === 'true';
+    await fetch(`${API}/schedule`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({day_of_week, label, start_time, end_time, is_available}) });
+    showToast('Schedule block added.', 'success');
+    loadSchedule();
+  }
+
+  async function deleteSchedule(id) {
+    await fetch(`${API}/schedule`, { method: 'DELETE', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id}) });
+    showToast('Schedule block removed.', 'success');
+    loadSchedule();
+  }
+
+  function refreshData() { loadData(); showToast('Data refreshed.', 'success'); }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast ' + type + ' show';
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  function formatDate(d) {
+    if (!d) return '';
+    const date = new Date(d);
+    return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function formatTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hour = parseInt(h);
+    return `${hour > 12 ? hour - 12 : hour}:${m} ${hour >= 12 ? 'PM' : 'AM'}`;
+  }
+  function timeAgo(ts) {
+    const now = new Date(); const then = new Date(ts);
+    const mins = Math.floor((now - then) / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.floor(hrs / 24) + 'd ago';
+  }
+
+  // Auto-refresh every 30 seconds
+  setInterval(() => { if (sessionStorage.getItem('doctorAuth')) loadData(); }, 30000);
+</script>
+</body>
+</html>

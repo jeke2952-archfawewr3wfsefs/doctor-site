@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Karim Benali — General Medicine & Internal Health</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a1a2e;
+      --deep: #16213e;
+      --teal: #0f7b6c;
+      --teal-light: #14a88f;
+      --gold: #c8972a;
+      --gold-light: #e8b84b;
+      --cream: #f8f5ef;
+      --warm-white: #fdfcfa;
+      --muted: #6b7280;
+      --border: #e5e0d8;
+      --pending: #f59e0b;
+      --approved: #10b981;
+      --declined: #ef4444;
+      --shadow: 0 4px 24px rgba(26,26,46,0.08);
+      --shadow-lg: 0 12px 48px rgba(26,26,46,0.14);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--warm-white);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(253,252,250,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .nav-logo span { color: var(--teal); }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.875rem; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--teal); color: white !important;
+      padding: 0.5rem 1.25rem; border-radius: 6px;
+      font-weight: 500 !important;
+    }
+    .nav-cta:hover { background: var(--teal-light) !important; }
+    .notif-btn {
+      position: relative; cursor: pointer;
+      background: none; border: none;
+      font-size: 1.3rem; color: var(--muted);
+      display: flex; align-items: center;
+    }
+    .notif-badge {
+      position: absolute; top: -4px; right: -6px;
+      background: var(--declined); color: white;
+      font-size: 0.6rem; font-weight: 700;
+      width: 16px; height: 16px;
+      border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      display: none;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: var(--deep);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding-top: 64px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(15,123,108,0.18) 0%, transparent 60%);
+    }
+    .hero-left { padding: 5rem 3rem 5rem 5rem; position: relative; z-index: 1; }
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; color: var(--teal-light);
+      letter-spacing: 0.15em; text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      color: white; font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title em { color: var(--gold-light); font-style: italic; }
+    .hero-sub {
+      font-size: 1.05rem; color: rgba(255,255,255,0.65);
+      line-height: 1.7; max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--teal);
+      color: white; border: none;
+      padding: 0.85rem 2rem;
+      border-radius: 8px; font-size: 0.95rem;
+      font-weight: 500; cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover { background: var(--teal-light); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 0.85rem 2rem; border-radius: 8px;
+      font-size: 0.95rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-outline:hover { border-color: white; color: white; }
+    .hero-right {
+      padding: 5rem 5rem 5rem 2rem;
+      position: relative; z-index: 1;
+    }
+    .hero-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 2.5rem;
+      backdrop-filter: blur(8px);
+    }
+    .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem; color: var(--gold-light);
+      font-weight: 600; display: block;
+    }
+    .stat-label {
+      font-size: 0.8rem; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .hero-divider {
+      border: none; border-top: 1px solid rgba(255,255,255,0.08);
+      margin: 1.5rem 0;
+    }
+    .hero-open {
+      display: flex; gap: 1rem;
+      flex-direction: column;
+    }
+    .open-row {
+      display: flex; justify-content: space-between;
+      align-items: center; font-size: 0.875rem;
+    }
+    .open-day { color: rgba(255,255,255,0.6); }
+    .open-time { color: white; font-weight: 500; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+    .open-badge {
+      display: inline-block; padding: 0.2rem 0.6rem;
+      border-radius: 4px; font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .open-badge.open { background: rgba(20,168,143,0.2); color: var(--teal-light); }
+    .open-badge.closed { background: rgba(239,68,68,0.15); color: #f87171; }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 5rem; }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem; color: var(--teal);
+      letter-spacing: 0.15em; text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 400; line-height: 1.2;
+      color: var(--ink); margin-bottom: 1rem;
+    }
+    .section-title em { color: var(--teal); font-style: italic; }
+    .section-sub {
+      font-size: 1rem; color: var(--muted);
+      max-width: 560px; line-height: 1.7;
+      margin-bottom: 3rem;
+    }
+
+    /* ── SERVICES / PRICES ── */
+    .services { background: var(--cream); }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .service-card {
+      background: white; border-radius: 12px;
+      padding: 2rem; border: 1px solid var(--border);
+      transition: all 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--teal);
+      transform: scaleY(0); transform-origin: top;
+      transition: transform 0.25s;
+    }
+    .service-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .service-card:hover::before { transform: scaleY(1); }
+    .service-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .service-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .service-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+    .service-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.4rem; color: var(--teal); font-weight: 500;
+    }
+    .service-price span { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+
+    /* ── DIPLOMAS ── */
+    .diplomas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+    .diploma-card {
+      border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; background: white;
+      transition: all 0.25s;
+    }
+    .diploma-card:hover { box-shadow: var(--shadow-lg); }
+    .diploma-header {
+      background: var(--deep); padding: 2rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .diploma-seal {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; flex-shrink: 0;
+    }
+    .diploma-inst { color: rgba(255,255,255,0.5); font-size: 0.8rem; }
+    .diploma-degree { color: white; font-weight: 600; font-size: 1rem; }
+    .diploma-body { padding: 1.5rem; }
+    .diploma-meta {
+      display: flex; gap: 1rem;
+      font-size: 0.8rem; color: var(--muted);
+      margin-top: 0.75rem;
+    }
+    .diploma-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+    /* ── HOURS ── */
+    .hours { background: var(--ink); }
+    .hours .section-title { color: white; }
+    .hours .section-sub { color: rgba(255,255,255,0.5); }
+    .hours .section-label { color: var(--teal-light); }
+    .hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    .hours-table { width: 100%; }
+    .hours-row {
+      display: flex; justify-content: space-between;
+      align-items: center; padding: 1rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .hours-day { color: rgba(255,255,255,0.7); font-weight: 500; }
+    .hours-time {
+      font-family: 'DM Mono', monospace;
+      color: white; font-size: 0.875rem;
+    }
+    .hours-closed { color: rgba(255,255,255,0.3); }
+    .hours-info {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 2rem;
+    }
+    .info-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+    .info-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .info-label { font-size: 0.75rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; }
+    .info-val { color: white; font-weight: 500; margin-top: 0.2rem; }
+
+    /* ── BOOKING ── */
+    .booking { background: var(--cream); }
+    .booking-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: start; }
+    .booking-form {
+      background: white; border-radius: 16px;
+      padding: 2.5rem; border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; margin-bottom: 0.5rem;
+    }
+    .form-sub { font-size: 0.875rem; color: var(--muted); margin-bottom: 2rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.8rem; font-weight: 500; color: var(--ink); }
+    input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.75rem 1rem;
+      font-size: 0.9rem; font-family: inherit;
+      color: var(--ink); background: var(--warm-white);
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15,123,108,0.1);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .btn-submit {
+      width: 100%; margin-top: 1.5rem;
+      background: var(--teal); color: white;
+      border: none; padding: 1rem;
+      border-radius: 8px; font-size: 1rem;
+      font-weight: 600; cursor: pointer;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .btn-submit:hover { background: var(--teal-light); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .my-appointments {
+      background: white; border-radius: 16px;
+      padding: 2rem; border: 1px solid var(--border);
+    }
+    .my-appts-title {
+      font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;
+    }
+    .my-appts-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; }
+    .email-lookup { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .email-lookup input { flex: 1; }
+    .btn-look {
+      background: var(--ink); color: white; border: none;
+      padding: 0 1.25rem; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+      font-family: inherit; transition: background 0.2s;
+    }
+    .btn-look:hover { background: var(--deep); }
+    .appt-list { display: flex; flex-direction: column; gap: 1rem; }
+    .appt-item {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.25rem; font-size: 0.875rem;
+    }
+    .appt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .appt-type { font-weight: 600; }
+    .status-badge {
+      padding: 0.2rem 0.6rem; border-radius: 20px;
+      font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #d1fae5; color: #065f46; }
+    .status-declined { background: #fee2e2; color: #991b1b; }
+    .status-cancelled { background: #f3f4f6; color: #6b7280; }
+    .status-rescheduled { background: #dbeafe; color: #1e40af; }
+    .status-completed { background: #ede9fe; color: #5b21b6; }
+    .appt-date { color: var(--muted); font-size: 0.8rem; margin-top: 0.25rem; }
+    .appt-note {
+      margin-top: 0.75rem; padding: 0.75rem;
+      background: var(--cream); border-radius: 6px;
+      font-size: 0.8rem; color: var(--muted); border-left: 3px solid var(--teal);
+    }
+
+    /* ── NOTIFICATIONS PANEL ── */
+    .notif-panel {
+      position: fixed; top: 64px; right: 1.5rem;
+      width: 360px; max-height: 500px;
+      background: white; border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: var(--shadow-lg);
+      z-index: 200; display: none;
+      flex-direction: column; overflow: hidden;
+    }
+    .notif-panel.open { display: flex; }
+    .notif-panel-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .notif-panel-title { font-weight: 600; font-size: 0.95rem; }
+    .notif-mark-read {
+      font-size: 0.75rem; color: var(--teal);
+      cursor: pointer; background: none; border: none;
+      font-family: inherit;
+    }
+    .notif-list { overflow-y: auto; flex: 1; }
+    .notif-item {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.825rem; line-height: 1.5;
+      transition: background 0.15s; cursor: default;
+    }
+    .notif-item.unread { background: rgba(15,123,108,0.04); }
+    .notif-item-type {
+      font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      margin-bottom: 0.3rem;
+    }
+    .notif-approved { color: var(--approved); }
+    .notif-declined { color: var(--declined); }
+    .notif-pending { color: var(--pending); }
+    .notif-rescheduled { color: #3b82f6; }
+    .notif-time { font-size: 0.7rem; color: var(--muted); margin-top: 0.4rem; }
+    .notif-empty { padding: 2rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--ink); color: white;
+      padding: 1rem 1.5rem; border-radius: 10px;
+      font-size: 0.9rem; max-width: 360px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(120%); opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 500;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid var(--approved); }
+    .toast.error { border-left: 4px solid var(--declined); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--deep); color: rgba(255,255,255,0.5);
+      padding: 3rem 5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      color: white; font-size: 1.1rem;
+    }
+    footer a { color: rgba(255,255,255,0.4); text-decoration: none; margin-left: 1.5rem; font-size: 0.85rem; }
+    footer a:hover { color: white; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 900px) {
+      nav { padding: 0 1.25rem; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { grid-template-columns: 1fr; padding-top: 64px; }
+      .hero-left { padding: 3rem 1.5rem 2rem; }
+      .hero-right { padding: 0 1.5rem 3rem; }
+      section { padding: 4rem 1.5rem; }
+      .hours-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .booking-layout { grid-template-columns: 1fr; }
+      footer { padding: 2rem 1.5rem; flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 600px) {
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Loading */
+    .loading {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--muted); font-size: 0.875rem;
+      justify-content: center; padding: 2rem;
+    }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Dr. <span>Benali</span></div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#diplomas">Credentials</a>
+    <a href="#hours">Hours</a>
+    <a href="#booking">Book</a>
+    <button class="notif-btn" id="notifBtn" onclick="toggleNotifs()" title="Notifications">
+      🔔
+      <span class="notif-badge" id="notifBadge"></span>
+    </button>
+    <a href="doctor.html" class="nav-cta">Doctor Login</a>
+  </div>
+</nav>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-header">
+    <span class="notif-panel-title">Notifications</span>
+    <button class="notif-mark-read" onclick="markAllRead()">Mark all read</button>
+  </div>
+  <div class="notif-list" id="notifList">
+    <div class="notif-empty">Enter your email below to track appointments</div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">General Medicine · Internal Health</div>
+    <h1 class="hero-title">
+      Care rooted in<br><em>trust & precision</em>
+    </h1>
+    <p class="hero-sub">
+      Dr. Karim Benali offers comprehensive medical care with a personal approach — where every patient is heard, every diagnosis is thorough, and every visit matters.
+    </p>
+    <div class="hero-actions">
+      <a href="#booking" class="btn-primary">Book an Appointment</a>
+      <a href="#services" class="btn-outline">View Services</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card">
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">18+</span>
+          <span class="stat-label">Years Experience</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4,200+</span>
+          <span class="stat-label">Patients Served</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">3</span>
+          <span class="stat-label">Specializations</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">98%</span>
+          <span class="stat-label">Satisfaction Rate</span>
+        </div>
+      </div>
+      <hr class="hero-divider" />
+      <div class="hero-open">
+        <div class="open-row">
+          <span class="open-day">Today — <span id="todayName"></span></span>
+          <span id="todayStatus" class="open-badge"></span>
+        </div>
+        <div class="open-row">
+          <span class="open-day">Mon – Tue, Thu</span>
+          <span class="open-time">09:00 – 17:00</span>
+        </div>
+        <div class="open-row">
+          <span class="open-day">Wednesday</span>
+          <span class="open-time">09:00 – 13:00</span>
+        </div>
+        <div class="open-row">
+          <span class="open-day">Friday</span>
+          <span class="open-time">09:00 – 15:00</span>
+        </div>
+        <div class="open-row">
+          <span class="open-day">Sat – Sun</span>
+          <span class="hours-closed" style="color:rgba(255,255,255,0.3)">Closed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES & PRICES -->
+<section class="services" id="services">
+  <div class="section-label">Services & Pricing</div>
+  <h2 class="section-title">What we <em>offer</em></h2>
+  <p class="section-sub">Transparent pricing — no hidden fees. All consultations include a full medical review and personalized care plan.</p>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🩺</div>
+      <div class="service-name">General Consultation</div>
+      <div class="service-desc">Complete health assessment, symptom evaluation, and diagnosis. Suitable for new and returning patients.</div>
+      <div class="service-price">2,500 DZD <span>/ session</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💊</div>
+      <div class="service-name">Prescription</div>
+      <div class="service-desc">Medication prescription or renewal following evaluation. Includes pharmacological counseling.</div>
+      <div class="service-price">1,200 DZD <span>/ prescription</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔁</div>
+      <div class="service-name">Follow-Up Visit</div>
+      <div class="service-desc">Post-treatment monitoring and ongoing care for existing patients with established cases.</div>
+      <div class="service-price">1,500 DZD <span>/ session</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🧪</div>
+      <div class="service-name">Lab Referral & Review</div>
+      <div class="service-desc">Blood work referrals, urinalysis, and full review of laboratory results with clinical interpretation.</div>
+      <div class="service-price">800 DZD <span>/ review</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🫀</div>
+      <div class="service-name">Chronic Disease Management</div>
+      <div class="service-desc">Ongoing management for diabetes, hypertension, and other chronic conditions with regular monitoring.</div>
+      <div class="service-price">3,000 DZD <span>/ session</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📋</div>
+      <div class="service-name">Medical Certificate</div>
+      <div class="service-desc">Official medical certificates for work, school, sports, or administrative requirements.</div>
+      <div class="service-price">600 DZD <span>/ certificate</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIPLOMAS -->
+<section id="diplomas">
+  <div class="section-label">Credentials & Training</div>
+  <h2 class="section-title">Education & <em>Qualifications</em></h2>
+  <p class="section-sub">Trained at leading medical institutions with a commitment to evidence-based practice and continuous learning.</p>
+  <div class="diplomas-grid">
+    <div class="diploma-card">
+      <div class="diploma-header">
+        <div class="diploma-seal">🎓</div>
+        <div>
+          <div class="diploma-inst">Université d'Oran 1</div>
+          <div class="diploma-degree">Doctor of Medicine (MD)</div>
+        </div>
+      </div>
+      <div class="diploma-body">
+        <p style="font-size:0.875rem;color:var(--muted);line-height:1.6">Completed medical degree with honors, specializing in internal medicine and clinical practice across all major departments.</p>
+        <div class="diploma-meta">
+          <span>📅 2006</span>
+          <span>🏆 With Distinction</span>
+        </div>
+      </div>
+    </div>
+    <div class="diploma-card">
+      <div class="diploma-header">
+        <div class="diploma-seal">🔬</div>
+        <div>
+          <div class="diploma-inst">CHU d'Oran</div>
+          <div class="diploma-degree">Residency — Internal Medicine</div>
+        </div>
+      </div>
+      <div class="diploma-body">
+        <p style="font-size:0.875rem;color:var(--muted);line-height:1.6">Four-year clinical residency at the Centre Hospitalier Universitaire d'Oran, with rotations in cardiology, endocrinology, and emergency medicine.</p>
+        <div class="diploma-meta">
+          <span>📅 2006 – 2010</span>
+          <span>🏥 CHU Oran</span>
+        </div>
+      </div>
+    </div>
+    <div class="diploma-card">
+      <div class="diploma-header">
+        <div class="diploma-seal">🌍</div>
+        <div>
+          <div class="diploma-inst">Université Paris-Descartes</div>
+          <div class="diploma-degree">DU — Diabétologie Clinique</div>
+        </div>
+      </div>
+      <div class="diploma-body">
+        <p style="font-size:0.875rem;color:var(--muted);line-height:1.6">University diploma in clinical diabetology, covering insulin therapy, patient education, and management of diabetic complications.</p>
+        <div class="diploma-meta">
+          <span>📅 2012</span>
+          <span>🇫🇷 Paris, France</span>
+        </div>
+      </div>
+    </div>
+    <div class="diploma-card">
+      <div class="diploma-header">
+        <div class="diploma-seal">🩺</div>
+        <div>
+          <div class="diploma-inst">Société Algérienne de Médecine Interne</div>
+          <div class="diploma-degree">Board Certified Internist</div>
+        </div>
+      </div>
+      <div class="diploma-body">
+        <p style="font-size:0.875rem;color:var(--muted);line-height:1.6">Recognized member and board-certified specialist. Active participant in national medical conferences and continuing education programs.</p>
+        <div class="diploma-meta">
+          <span>📅 Since 2011</span>
+          <span>✅ Active Member</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOURS -->
+<section class="hours" id="hours">
+  <div class="section-label">Availability</div>
+  <h2 class="section-title">Opening <em>Hours</em></h2>
+  <p class="section-sub">Walk-ins welcome when available. Appointments are always prioritized to minimize your wait time.</p>
+  <div class="hours-grid">
+    <div class="hours-table">
+      <div class="hours-row">
+        <span class="hours-day">Monday</span>
+        <span class="hours-time">09:00 – 17:00</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Tuesday</span>
+        <span class="hours-time">09:00 – 17:00</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Wednesday</span>
+        <span class="hours-time">09:00 – 13:00</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Thursday</span>
+        <span class="hours-time">09:00 – 17:00</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Friday</span>
+        <span class="hours-time">09:00 – 15:00</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Saturday</span>
+        <span class="hours-closed">Closed</span>
+      </div>
+      <div class="hours-row" style="border:none">
+        <span class="hours-day">Sunday</span>
+        <span class="hours-closed">Closed</span>
+      </div>
+    </div>
+    <div class="hours-info">
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div>
+          <div class="info-label">Address</div>
+          <div class="info-val">12 Rue des Frères Bouali<br>Oran, 31000, Algeria</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div>
+          <div class="info-label">Phone</div>
+          <div class="info-val">+213 41 23 45 67</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📧</div>
+        <div>
+          <div class="info-label">Email</div>
+          <div class="info-val">cabinet@drbenali.dz</div>
+        </div>
+      </div>
+      <div class="info-item" style="margin-bottom:0">
+        <div class="info-icon">🚨</div>
+        <div>
+          <div class="info-label">Emergencies</div>
+          <div class="info-val">SAMU: 21 — CHU Oran: 041 56 XX XX</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="booking" id="booking">
+  <div class="section-label">Appointments</div>
+  <h2 class="section-title">Book a <em>Visit</em></h2>
+  <p class="section-sub">Request your appointment below. The doctor will confirm your slot — you'll be notified of the status.</p>
+  <div class="booking-layout">
+    <div class="booking-form">
+      <div class="form-title">Request an Appointment</div>
+      <div class="form-sub">All fields marked * are required. You'll receive updates via email.</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="patientName" placeholder="Your full name" required />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="patientEmail" placeholder="your@email.com" required />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="patientPhone" placeholder="+213 XX XX XX XX" />
+        </div>
+        <div class="form-group">
+          <label>Appointment Type *</label>
+          <select id="appointmentType">
+            <option value="">Select type...</option>
+            <option value="General Consultation">General Consultation — 2,500 DZD</option>
+            <option value="Prescription">Prescription — 1,200 DZD</option>
+            <option value="Follow-Up Visit">Follow-Up Visit — 1,500 DZD</option>
+            <option value="Lab Referral & Review">Lab Referral & Review — 800 DZD</option>
+            <option value="Chronic Disease Management">Chronic Disease Management — 3,000 DZD</option>
+            <option value="Medical Certificate">Medical Certificate — 600 DZD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Date *</label>
+          <input type="date" id="appointmentDate" />
+        </div>
+        <div class="form-group">
+          <label>Preferred Time *</label>
+          <select id="appointmentTime">
+            <option value="">Select time...</option>
+            <option value="09:00">09:00 AM</option>
+            <option value="09:30">09:30 AM</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="10:30">10:30 AM</option>
+            <option value="11:00">11:00 AM</option>
+            <option value="11:30">11:30 AM</option>
+            <option value="12:00">12:00 PM</option>
+            <option value="13:00">01:00 PM</option>
+            <option value="13:30">01:30 PM</option>
+            <option value="14:00">02:00 PM</option>
+            <option value="14:30">02:30 PM</option>
+            <option value="15:00">03:00 PM</option>
+            <option value="15:30">03:30 PM</option>
+            <option value="16:00">04:00 PM</option>
+            <option value="16:30">04:30 PM</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Notes / Reason for Visit</label>
+          <textarea id="patientNotes" placeholder="Briefly describe your symptoms or reason for visit (optional)"></textarea>
+        </div>
+      </div>
+      <button class="btn-submit" id="submitBtn" onclick="submitAppointment()">Request Appointment</button>
+    </div>
+
+    <div class="my-appointments">
+      <div class="my-appts-title">My Appointments</div>
+      <div class="my-appts-sub">Track your appointment status in real time.</div>
+      <div class="email-lookup">
+        <input type="email" id="lookupEmail" placeholder="Enter your email..." />
+        <button class="btn-look" onclick="lookupAppointments()">Look Up</button>
+      </div>
+      <div id="apptResults">
+        <div class="notif-empty" style="padding:1.5rem 0">Enter your email to view appointments</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Dr. Karim Benali — Médecin Généraliste</div>
+  <div>
+    <a href="#services">Services</a>
+    <a href="#diplomas">Credentials</a>
+    <a href="#hours">Hours</a>
+    <a href="#booking">Book</a>
+    <a href="doctor.html">Doctor Portal</a>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/.netlify/functions';
+  let notifEmail = '';
+  let notifPanelOpen = false;
+
+  // Set min date to today
+  document.getElementById('appointmentDate').min = new Date().toISOString().split('T')[0];
+
+  // Hero today status
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const today = new Date().getDay();
+  document.getElementById('todayName').textContent = days[today];
+  const openDays = {1:'09:00–17:00',2:'09:00–17:00',3:'09:00–13:00',4:'09:00–17:00',5:'09:00–15:00'};
+  const todayStatus = document.getElementById('todayStatus');
+  if (openDays[today]) {
+    todayStatus.textContent = openDays[today];
+    todayStatus.className = 'open-badge open';
+  } else {
+    todayStatus.textContent = 'Closed Today';
+    todayStatus.className = 'open-badge closed';
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type + ' show';
+    setTimeout(() => { t.classList.remove('show'); }, 4000);
+  }
+
+  async function submitAppointment() {
+    const name = document.getElementById('patientName').value.trim();
+    const email = document.getElementById('patientEmail').value.trim();
+    const phone = document.getElementById('patientPhone').value.trim();
+    const type = document.getElementById('appointmentType').value;
+    const date = document.getElementById('appointmentDate').value;
+    const time = document.getElementById('appointmentTime').value;
+    const notes = document.getElementById('patientNotes').value.trim();
+
+    if (!name || !email || !type || !date || !time) {
+      showToast('Please fill in all required fields.', 'error'); return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Sending...';
+
+    try {
+      const res = await fetch(`${API}/appointments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ patient_name: name, patient_email: email, patient_phone: phone, appointment_type: type, requested_date: date, requested_time: time, notes })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong');
+      showToast('✅ Appointment requested! You\'ll be notified once the doctor confirms.', 'success');
+      document.getElementById('patientName').value = '';
+      document.getElementById('patientEmail').value = '';
+      document.getElementById('patientPhone').value = '';
+      document.getElementById('appointmentType').value = '';
+      document.getElementById('appointmentDate').value = '';
+      document.getElementById('appointmentTime').value = '';
+      document.getElementById('patientNotes').value = '';
+      // Auto load their appointments
+      document.getElementById('lookupEmail').value = email;
+      notifEmail = email;
+      lookupAppointments();
+      loadNotifications();
+    } catch (err) {
+      showToast('❌ ' + err.message, 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Request Appointment';
+    }
+  }
+
+  async function lookupAppointments() {
+    const email = document.getElementById('lookupEmail').value.trim();
+    if (!email) { showToast('Enter your email first.', 'error'); return; }
+    notifEmail = email;
+    const container = document.getElementById('apptResults');
+    container.innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
+    try {
+      const res = await fetch(`${API}/appointments?email=${encodeURIComponent(email)}`);
+      const data = await res.json();
+      if (!data.appointments?.length) {
+        container.innerHTML = '<div class="notif-empty" style="padding:1.5rem 0">No appointments found for this email.</div>';
+        return;
+      }
+      container.innerHTML = '<div class="appt-list">' + data.appointments.map(a => {
+        const confirmedDate = a.confirmed_date ? formatDate(a.confirmed_date) + ' at ' + formatTime(a.confirmed_time) : '';
+        const requestedDate = formatDate(a.requested_date) + ' at ' + formatTime(a.requested_time);
+        return `
+          <div class="appt-item">
+            <div class="appt-header">
+              <span class="appt-type">${a.appointment_type}</span>
+              <span class="status-badge status-${a.status}">${a.status}</span>
+            </div>
+            <div class="appt-date">Requested: ${requestedDate}</div>
+            ${confirmedDate && a.status !== 'declined' && a.status !== 'cancelled' ? `<div class="appt-date" style="color:var(--teal);font-weight:500">Confirmed: ${confirmedDate}</div>` : ''}
+            ${a.doctor_notes ? `<div class="appt-note">💬 ${a.doctor_notes}</div>` : ''}
+          </div>
+        `;
+      }).join('') + '</div>';
+      loadNotifications();
+    } catch(err) {
+      container.innerHTML = '<div class="notif-empty" style="padding:1.5rem 0;color:var(--declined)">Error loading appointments.</div>';
+    }
+  }
+
+  async function loadNotifications() {
+    if (!notifEmail) return;
+    try {
+      const res = await fetch(`${API}/notifications?email=${encodeURIComponent(notifEmail)}`);
+      const data = await res.json();
+      const badge = document.getElementById('notifBadge');
+      if (data.unread_count > 0) {
+        badge.textContent = data.unread_count > 9 ? '9+' : data.unread_count;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+      const list = document.getElementById('notifList');
+      if (!data.notifications?.length) {
+        list.innerHTML = '<div class="notif-empty">No notifications yet</div>';
+        return;
+      }
+      list.innerHTML = data.notifications.map(n => `
+        <div class="notif-item ${n.read ? '' : 'unread'}">
+          <div class="notif-item-type notif-${n.type}">${n.type.toUpperCase()}</div>
+          <div>${n.message}</div>
+          <div class="notif-time">${timeAgo(n.created_at)}</div>
+        </div>
+      `).join('');
+    } catch(e) {}
+  }
+
+  async function markAllRead() {
+    if (!notifEmail) return;
+    await fetch(`${API}/notifications`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email: notifEmail })
+    });
+    document.getElementById('notifBadge').style.display = 'none';
+    document.querySelectorAll('.notif-item').forEach(el => el.classList.remove('unread'));
+  }
+
+  function toggleNotifs() {
+    notifPanelOpen = !notifPanelOpen;
+    document.getElementById('notifPanel').classList.toggle('open', notifPanelOpen);
+    if (notifPanelOpen && notifEmail) loadNotifications();
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#notifPanel') && !e.target.closest('#notifBtn')) {
+      notifPanelOpen = false;
+      document.getElementById('notifPanel').classList.remove('open');
+    }
+  });
+
+  function formatDate(d) {
+    if (!d) return '';
+    const date = new Date(d);
+    return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function formatTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hour = parseInt(h);
+    return `${hour > 12 ? hour - 12 : hour}:${m} ${hour >= 12 ? 'PM' : 'AM'}`;
+  }
+
+  function timeAgo(ts) {
+    const now = new Date(); const then = new Date(ts);
+    const mins = Math.floor((now - then) / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.floor(hrs / 24) + 'd ago';
+  }
+
+  // Initialize DB on first load
+  async function initDB() {
+    try {
+      await fetch(`${API}/db-init`, { method: 'POST' });
+    } catch(e) {}
+  }
+  initDB();
+</script>
+</body>
+</html>
